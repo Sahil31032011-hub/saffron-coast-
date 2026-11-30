@@ -1111,7 +1111,7 @@ function showRewardPanel(reason){
   $('rewardStatus').textContent=adReady()?'Choose a reward. The provider must confirm completion before it is granted.':'Ads are not connected yet. Rewards are disabled until a provider is configured.';
   S.mode='reward';$('rewardPanel').classList.remove('hidden');
 }
-$('rewardCash').addEventListener('click',function(){runRewardedAd('emergency_cash',function(){S.cash+=300;save();updHud();buildMenu()})});
+$('rewardCash').addEventListener('click',function(){runRewardedAd('emergency_cash',function(){S.cash+=300;save();if(player)updHud();buildMenu()})});
 $('rewardFuel').addEventListener('click',function(){runRewardedAd('fuel_50_percent',function(){S.fuel=Math.min(1,S.fuel+.5);save();updHud()})});
 $('rewardRepair').addEventListener('click',function(){runRewardedAd('free_repair',function(){if(player)player.hp=player.spec.hp;save();if(S.rewardPrevMode==='garage')renderGarage()})});
 $('rewardBail').addEventListener('click',function(){runRewardedAd('police_bail',function(){S.rewardPrevMode='play';respawn();unbig()})});
