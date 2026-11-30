@@ -1114,7 +1114,7 @@ function showRewardPanel(reason){
 $('rewardCash').addEventListener('click',function(){runRewardedAd('emergency_cash',function(){S.cash+=300;save();updHud();buildMenu()})});
 $('rewardFuel').addEventListener('click',function(){runRewardedAd('fuel_50_percent',function(){S.fuel=Math.min(1,S.fuel+.5);save();updHud()})});
 $('rewardRepair').addEventListener('click',function(){runRewardedAd('free_repair',function(){if(player)player.hp=player.spec.hp;save();if(S.rewardPrevMode==='garage')renderGarage()})});
-$('rewardBail').addEventListener('click',function(){runRewardedAd('police_bail',function(){respawn();unbig()})});
+$('rewardBail').addEventListener('click',function(){runRewardedAd('police_bail',function(){S.rewardPrevMode='play';respawn();unbig()})});
 $('rewardClose').addEventListener('click',function(){$('rewardPanel').classList.add('hidden');S.mode=S.rewardPrevMode||'play'});
 $('pauseResume').addEventListener('click',function(){$('pausePanel').classList.add('hidden');S.mode='play';unbig()});
 $('pauseQuit').addEventListener('click',function(){$('pausePanel').classList.add('hidden');$('hud').classList.add('hidden');$('touch').classList.add('hidden');$('menu').classList.remove('hidden');S.mode='menu';unbig();buildMenu()});
@@ -1575,7 +1575,7 @@ function renderGarage(){
     var d2=document.createElement('div');d2.className='gu';
     var l2=document.createElement('div');var n2=document.createElement('b');n2.textContent='Car health: '+Math.round(frac*100)+'%';l2.appendChild(n2);d2.appendChild(l2);
     var rb=document.createElement('button');rb.type='button';
-    if(cost<=0){rb.textContent='Perfect';rb.disabled=true}else{rb.textContent='Repair · 
+    if(cost<=0){rb.textContent='Perfect';rb.disabled=true}else{rb.textContent='Repair · $'+cost;rb.addEventListener('click',function(){if(S.cash<cost){showRewardPanel('repair');return}if(!buy(cost))return;player.hp=player.spec.hp;gmsg('');renderGarage()})}
     d2.appendChild(rb);var p2=document.createElement('p');p2.textContent='Fix all the dents and scratches. The price depends on the damage.';d2.appendChild(p2);
     body.appendChild(d2);
   }
