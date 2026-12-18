@@ -522,11 +522,11 @@ function splitLot(x,y,w,h,depth,bx,by){
     blocks.push(b);
   }
   var s2=s,col=['#e8c9a0','#c68a5e','#a96f4b','#8a5a3c'],shirt=['#ff9d2e','#27d3b5','#ff4d5e','#4d8dff','#f2f2f2','#7a5cff'];
-  for(var p=0;p<260;p++){
+  for(var p=0;p<110;p++){
     var bi,bj;do{bi=Math.floor(seed()*N);bj=Math.floor(seed()*N)}while(blocks[bi*N+bj].air);
     peds.push({bi:bi,bj:bj,s:seed()*4*(s2-30),dir:seed()<.5?1:-1,col:col[Math.floor(seed()*4)],shirt:shirt[Math.floor(seed()*6)]});
   }
-  for(var cn=0,cg=0;cn<120&&cg<900;cg++){
+  for(var cn=0,cg=0;cn<45&&cg<450;cg++){
     var ci=Math.floor(seed()*(N+1)),cj=Math.floor(seed()*(N+1)),sd=Math.floor(seed()*4),cx=ci*P,cy=cj*P,o={cross:true,h:0,u:seed(),dir:seed()<.5?1:-1,col:col[Math.floor(seed()*4)],shirt:shirt[Math.floor(seed()*6)]};
     if(sd===0&&cj>0){o.x0=cx-R/2+12;o.x1=cx+R/2-12;o.y0=o.y1=cy-R/2-16}
     else if(sd===1&&cj<N){o.x0=cx-R/2+12;o.x1=cx+R/2-12;o.y0=o.y1=cy+R/2+16}
@@ -1657,7 +1657,7 @@ function newGame(){
   applyGarage(true);S.hits=0;S.inWater=false;S.waterT=0;S.fuel=1;S.fuelWarn=0;S.refuelling=false;S.nos=1;S.nosCd=0;S.drCombo=0;S.drShow=0;
   S.heat=0;S.unseen=0;S.bust=0;S.mission=null;S.declined=null;S.overT=0;S.shake=0;
   cam.x=player.x;cam.y=player.y;cam.rot=S.chase?-Math.PI/2-player.a:0;
-  for(var i=0;i<80;i++){var c=spawnTraffic(380,W*2);if(c)traffic.push(c)}
+  for(var i=0;i<35;i++){var c=spawnTraffic(380,W*2);if(c)traffic.push(c)}
   cashes=[];for(var ci2=0;ci2<60;ci2++){var cn=spawnCash(250);if(cn)cashes.push(cn)}
 }
 function respawn(){
