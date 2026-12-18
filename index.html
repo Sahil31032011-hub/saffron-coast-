@@ -928,10 +928,10 @@ function trafficGreen(ni,nj,axis){
 }
 function updTraffic(c,dt,all){
   var dx=DX[c.dir],dy=DY[c.dir];
+  if(c.stall>0){c.stall-=dt;c.tv=0}else c.tv=c.vmax;
   var si=Math.round(c.x/P),sj=Math.round(c.y/P),sx=si*P-c.x,sy=sj*P-c.y;
   var stopDist=sx*dx+sy*dy,sideDist=Math.abs(-sx*dy+sy*dx);
   if(stopDist>0&&stopDist<112&&sideDist<48&&!trafficGreen(si,sj,c.dir%2===0?0:1))c.tv=0;
-  if(c.stall>0){c.stall-=dt;c.tv=0}else c.tv=c.vmax;
   for(var i=0;i<all.length;i++){
     var o=all[i];if(o===c)continue;
     var rx=o.x-c.x,ry=o.y-c.y,ahead=rx*dx+ry*dy;
