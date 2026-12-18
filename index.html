@@ -1605,7 +1605,8 @@ function buildMenu(){
     b.addEventListener('click',function(){
       if(own){S.carKey=k;G.car=k;save();$('mmsg').textContent='';buildMenu()}
       else if(S.cash>=c.price){S.cash-=c.price;G.cars[k]=1;S.carKey=k;G.car=k;save();$('mmsg').textContent='You bought the '+c.name+'.';buildMenu()}
-      else {$('mmsg').textContent='Not enough cash for the '+c.name+'. You need 
+      else {$('mmsg').textContent='Not enough cash for the '+c.name+'. You need $'+(c.price-S.cash)+' more.';}
+    });
     carCards[k]=b;wrap.appendChild(b);
   });
 }
