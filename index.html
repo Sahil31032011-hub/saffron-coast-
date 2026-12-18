@@ -730,29 +730,36 @@ function movePeds(dt){
       if(p.h<=0){p.h=0;if(p.cross){p.u=p.dir>0?0:1;p.crossing=false;p.wait=.8}else p.s=Math.random()*4*(blocks[p.bi*N+p.bj].s-18)}
       continue;
     }
-    if(p.cross){
-      if(p.wait>0){p.wait-=dt;continue}
-      if(!p.crossing){
-        var cp=pedPos(p),clear=true;
-        var axis=Math.abs(p.x1-p.x0)>Math.abs(p.y1-p.y0)?0:1;
-        var ni=Math.round(cp[0]/P),nj=Math.round(cp[1]/P);
-        if(trafficGreen(ni,nj,axis))clear=false;
-        if(player&&Math.hypot(player.x-cp[0],player.y-cp[1])<125)clear=false;
-        for(var q=0;q<traffic.length&&clear;q++)if(Math.hypot(traffic[q].x-cp[0],traffic[q].y-cp[1])<115)clear=false;
-        for(var z=0;z<cops.length&&clear;z++)if(Math.hypot(cops[z].x-cp[0],cops[z].y-cp[1])<115)clear=false;
-        if(clear)p.crossing=true;
-      }else{
-        p.u+=p.dir*30/p.len*dt;
-        if(p.u>=1){p.u=1;p.dir=-1;p.crossing=false;p.wait=.7+Math.random()*1.2}
-        else if(p.u<=0){p.u=0;p.dir=1;p.crossing=false;p.wait=.7+Math.random()*1.2}
-      }
-    }else{
-      p.avoidCd=Math.max(0,(p.avoidCd||0)-dt);
-      var pp=pedPos(p),danger=player&&Math.hypot(player.x-pp[0],player.y-pp[1])<62;
-      for(var t=0;t<traffic.length&&!danger;t++)if(Math.hypot(traffic[t].x-pp[0],traffic[t].y-pp[1])<48)danger=true;
-      if(danger&&p.avoidCd<=0){p.dir*=-1;p.avoidCd=1.1}
-      if(!danger)p.s+=p.dir*24*dt;
+    if(p.cross&&p.crossing){
+      p.u+=p.dir*30/p.len*dt;
+      if(p.u>=1){p.u=1;p.dir=-1;p.crossing=false;p.wait=.7+Math.random()*1.2;p.brainTimer=.25}
+      else if(p.u<=0){p.u=0;p.dir=1;p.crossing=false;p.wait=.7+Math.random()*1.2;p.brainTimer=.25}
+      continue;
     }
+    if(p.wait>0){p.wait=Math.max(0,p.wait-dt);continue}
+    p.brainTimer=(p.brainTimer||Math.random()*.2)-dt;
+    if(p.brainTimer<=0){
+      p.brainTimer=.28+(i%5)*.035;
+      var pp=pedPos(p),nearPlayer=player?((player.x-pp[0])*(player.x-pp[0])+(player.y-pp[1])*(player.y-pp[1])<300*300):false;
+      if(p.cross){
+        if(nearPlayer){
+          var axis=Math.abs(p.x1-p.x0)>Math.abs(p.y1-p.y0)?0:1;
+          var ni=Math.round(pp[0]/P),nj=Math.round(pp[1]/P),clear=!trafficGreen(ni,nj,axis);
+          var safe2=115*115;
+          for(var q=0;q<traffic.length&&clear;q++){var tx=traffic[q].x-pp[0],ty=traffic[q].y-pp[1];if(tx*tx+ty*ty<safe2)clear=false}
+          for(var z=0;z<cops.length&&clear;z++){var cx=cops[z].x-pp[0],cy=cops[z].y-pp[1];if(cx*cx+cy*cy<safe2)clear=false}
+          if(clear)p.crossing=true;
+        }
+      }else{
+        var danger=nearPlayer&&((player.x-pp[0])*(player.x-pp[0])+(player.y-pp[1])*(player.y-pp[1])<62*62);
+        if(!danger&&nearPlayer){
+          for(var t=0;t<traffic.length&&!danger;t++){var dx=traffic[t].x-pp[0],dy=traffic[t].y-pp[1];if(dx*dx+dy*dy<48*48)danger=true}
+        }
+        if(danger&&p.avoidCd<=0){p.dir*=-1;p.avoidCd=1.1}
+      }
+    }
+    if(!p.cross)p.s+=p.dir*24*dt;
+    p.avoidCd=Math.max(0,(p.avoidCd||0)-dt);
   }
 }
 function updPeople(dt,psp){
