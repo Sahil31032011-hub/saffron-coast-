@@ -4,6 +4,14 @@
 var API=window.SaffronCoastAPI;
 if(!API)return;
 var $=function(id){return document.getElementById(id)};
+
+/* Additional fictional cars are registered before the garage/showroom reads the catalogue. */
+var CARS=API.getCars(),GAR=API.getGarage();
+CARS['volt-rs']={name:'Volt RS',kind:'sport',L:54,W:24,color:'#42d6ff',max:485,acc:610,steer:2.95,grip:8.4,hp:115,speed:.93,handling:.9,armor:.35,price:3200,tag:'Electric performance coupe'};
+CARS['dune-x']={name:'Dune X',kind:'suv',L:58,W:29,color:'#d6a45c',max:360,acc:440,steer:2.55,grip:10,hp:220,speed:.7,handling:.7,armor:1,price:2800,tag:'Desert rally utility'};
+CARS['aurora-gt']={name:'Aurora GT',kind:'super',L:58,W:25,color:'#b48cff',max:590,acc:760,steer:3.05,grip:8.1,hp:100,speed:1,handling:.94,armor:.25,price:9800,tag:'Top-tier grand tourer'};
+['volt-rs','dune-x','aurora-gt'].forEach(function(k){if(typeof GAR.cars[k]!=='number'&&typeof GAR.cars[k]!=='boolean')GAR.cars[k]=0});
+
 var P=700,storyStep=0,event=null,distance=0,last=null,wins=0,weather='clear',homes={},ach={},saved={};
 try{saved=JSON.parse(localStorage.getItem('saffron-coast-ultimate-v1')||'{}')}catch(e){}
 storyStep=saved.storyStep||0;distance=saved.distance||0;wins=saved.wins||0;weather=saved.weather||'clear';homes=saved.homes||{};ach=saved.ach||{};
@@ -37,7 +45,7 @@ function start(type,item,index){
 function card(title,desc,meta,button,disabled,action){
  return '<article class="expcardlet"><b>'+title+'</b><p>'+desc+'</p><small>'+meta+'</small><button class="expbtn" data-action="'+action+'" '+(disabled?'disabled':'')+'>'+button+'</button></article>';
 }
-var tab='story';
+var tab='story',saveClock=0;
 function render(){
  var s=API.getState(),h='';
  $('expCash').textContent='Cash: $'+Math.floor(cash());$('expStory').textContent='Story: '+storyStep+'/5';$('expDist').textContent='Distance: '+distance.toFixed(1)+' km';
@@ -82,7 +90,7 @@ function update(dt){
    }else{s.way=event.pts[event.i];notify('Checkpoint '+(event.i+1),'good')}
   }
  }
- save();
+ saveClock+=dt;if(saveClock>5){saveClock=0;save()}
 }
 API.addUpdateHook(update);
 var style=document.createElement('style');style.textContent='#expLaunch{position:absolute;z-index:12;left:50%;top:12px;transform:translateX(-50%);pointer-events:auto;border:1px solid #ffb35c;background:#111827;color:#ffbd70;border-radius:9px;padding:8px 13px;font-weight:800;cursor:pointer}#expPanel{position:absolute;z-index:30;inset:0;background:#040810e8;display:none;align-items:center;justify-content:center;padding:12px;overflow:auto}#expPanel.open{display:flex}#expPanel .expcard{width:min(760px,96vw);max-height:94%;overflow:auto;background:#151b2b;border:1px solid #46516c;border-radius:16px;padding:16px;color:#eef0f7}#expPanel h2{font-family:var(--font-d);font-weight:400;color:#ff9d2e;font-size:38px;margin:0}#expPanel .expnote{color:#aab3ca;font-size:12px;line-height:1.5}#expTabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}#expTabs button,.expbtn{border:1px solid #3b4660;background:#202940;color:#edf1fb;border-radius:8px;padding:9px 11px;font-weight:700;cursor:pointer}#expTabs button.active,.expbtn.primary{background:#ff9d2e;color:#211508}.expgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px}.expcardlet{background:#1d263a;border:1px solid #35415e;border-radius:10px;padding:12px}.expcardlet b{display:block;margin-bottom:4px}.expcardlet p{font-size:12px;color:#aeb8cf;line-height:1.45;min-height:34px;margin:0 0 8px}.expcardlet small{color:#ffbd70;display:block;margin-bottom:8px}.expfoot{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:14px;flex-wrap:wrap}@media(max-width:520px){#expPanel .expcard{padding:11px}#expLaunch{top:7px;padding:6px 9px;font-size:11px}}';
