@@ -402,6 +402,38 @@ body.wheelmode #touch .tg:first-child{align-items:flex-end}
 </main>
 
 <script>
+/* Reliable welcome-screen controls: supports mouse, touch and keyboard. */
+(function(){
+  var byId=function(id){return document.getElementById(id)};
+  var welcome=byId('welcome'),go=byId('wgo');
+  if(!welcome||!go||go.dataset.welcomeFallback==='1')return;
+  go.dataset.welcomeFallback='1';
+  var advanced=false;
+  function advance(){
+    if(advanced||welcome.classList.contains('hidden'))return;
+    advanced=true;
+    welcome.classList.add('hidden');
+    var howto=byId('howto'),menu=byId('menu'),seen=false;
+    try{seen=!!localStorage.getItem('saffron-coast-howto')}catch(e){}
+    if(!seen&&howto)howto.classList.remove('hidden');
+    else if(menu)menu.classList.remove('hidden');
+  }
+  go.addEventListener('pointerup',advance);
+  go.addEventListener('click',advance);
+  document.addEventListener('keydown',function(e){
+    if((e.key==='Enter'||e.code==='Space')&&!welcome.classList.contains('hidden'))advance();
+  });
+  var continueBtn=byId('hgot');
+  if(continueBtn)continueBtn.addEventListener('click',function(){
+    var howto=byId('howto'),menu=byId('menu');
+    if(howto)howto.classList.add('hidden');
+    if(menu)menu.classList.remove('hidden');
+    try{localStorage.setItem('saffron-coast-howto','1')}catch(e){}
+  });
+})();
+</script>
+
+<script>
 (function(){
 'use strict';
 var P=700,R=130,N=12,W=N*P;
