@@ -2203,6 +2203,7 @@ function frame(now){
 requestAnimationFrame(frame);
 })();
 </script>
+<script src="expansion.js"></script>
 
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
 </body>
@@ -2360,6 +2361,7 @@ function update(dt){
   cam.rot+=angDiff(cam.rot,trot)*Math.min(1,dt*(S.chase?4.5:3));
   S.anchor+=((S.chase?.72:.5)-S.anchor)*Math.min(1,dt*3);
   audioUpdate(inp,psp);
+  for(var exi=0;exi<saffronExpansionHooks.length;exi++){try{saffronExpansionHooks[exi](dt)}catch(exerr){}}
   if(S.tut>=0)updTut(inp,psp,dt);
   updHud();
 }
@@ -2754,6 +2756,16 @@ function drawMini(){
   m.rotate(player.a);m.fillStyle='#ffffff';m.beginPath();m.moveTo(11,0);m.lineTo(-8,-8);m.lineTo(-4,0);m.lineTo(-8,8);m.closePath();m.fill();
   m.restore();
 }
+
+
+/* Expansion bridge: exposes a small, controlled API to expansion.js. */
+var saffronExpansionHooks=[];
+window.SaffronCoastAPI={
+ getPlayer:function(){return player},getState:function(){return S},getCars:function(){return CARS},getGarage:function(){return G},
+ notify:function(m,k){toast(m,k)},save:function(){save()},
+ travel:function(x,y){if(!player)return false;player.x=x;player.y=y;player.vx=0;player.vy=0;cam.x=x;cam.y=y;return true},
+ addUpdateHook:function(fn){if(typeof fn==='function')saffronExpansionHooks.push(fn)}
+};
 
 /* ---------- loop ---------- */
 newGame();
