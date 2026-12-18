@@ -1616,7 +1616,13 @@ function renderGarage(){
   drawPrev();
 }
 function openGar(){
-  if(S.mode!=='play')return;
+  if(S.mode==='paused'){$('pausePanel').classList.add('hidden');S.mode='play'}
+  if(S.mode==='expansion'){
+    var expPanel=document.getElementById('expPanel');
+    if(expPanel)expPanel.classList.remove('open');
+    S.mode='play';
+  }
+  if(S.mode!=='play'){toast('Start driving first, then open the garage.','bad');return}
   if(S.heat>0){toast('Lose the police before you visit the garage.','bad');return}
   S.mode='garage';gmsg('');$('gar').classList.remove('hidden');renderGarage();
 }
