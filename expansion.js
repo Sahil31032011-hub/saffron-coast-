@@ -106,34 +106,61 @@ function showDoorPrompt(id){var h=$('scDoorHint');if(h){h.style.display='block';
 function hideDoorPrompt(){var h=$('scDoorHint');if(h)h.style.display='none'}
 function enterStoryBuilding(){if(!doorPrompt||inside||!event||event.type!=='story')return;var d=storyDoors[doorPrompt],p=API.getPlayer(),s=API.getState();if(!d||!p)return;inside=doorPrompt;doorPrompt=null;hideDoorPrompt();p.vx=0;p.vy=0;s.mode='expansion';$('scInsideTitle').textContent=d.inside;$('scInsideDesc').textContent=d.desc;$('scInterior').classList.add('open')}
 function exitStoryBuilding(){if(!inside)return;$('scInterior').classList.remove('open');inside=null;API.getState().mode='play'}
-function continueStoryBuilding(){if(!inside||!event)return;exitStoryBuilding();event.i++;if(event.i>=event.pts.length){var finished=event,s=API.getState();s.cash+=finished.pay;s.way=null;notify(finished.name+' complete! +COAST EXPANSION</button><section id="expPanel"><div class="expcard"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><small>ULTIMATE OPEN WORLD EDITION</small><h2>Coast Life</h2></div><button class="expbtn" id="expClose">CLOSE ✕</button></div><p class="expnote">Story campaign, street events, homes, car collection and world settings. Your original save remains intact.</p><div class="expfoot"><span id="expCash"></span><span id="expStory"></span><span id="expDist"></span></div><nav id="expTabs"><button data-tab="story" class="active">Story</button><button data-tab="races">Street events</button><button data-tab="homes">Properties</button><button data-tab="cars">Cars</button><button data-tab="world">Weather</button><button data-tab="records">Records</button></nav><div id="expContent"></div><div class="expfoot"><span class="expnote">Follow the pink destination marker while driving.</span><button class="expbtn primary" id="expResume">BACK TO DRIVING</button></div></div></section>');
-function open(){var s=API.getState();if(s.mode==='play')s.mode='expansion';$('expPanel').classList.add('open');render()}
-$('expLaunch').addEventListener('click',open);$('expClose').addEventListener('click',close);$('expResume').addEventListener('click',close);
-$('expTabs').addEventListener('click',function(e){var b=e.target.closest('[data-tab]');if(!b)return;tab=b.dataset.tab;render()});
-$('expContent').addEventListener('click',function(e){
- var b=e.target.closest('[data-action]');if(!b||b.disabled)return;var a=b.dataset.action.split(':'),kind=a[0],id=a[1],s=API.getState();
- if(kind==='story'&&Number(id)===storyStep)start('story',{name:chapters[id].name,pts:chapters[id].pts,doors:chapters[id].doors||[],pay:chapters[id].pay},Number(id));
- if(kind==='race'){var r=races.find(function(x){return x.id===id});if(r)start('race',r,0)}
- if(kind==='weather')weatherSet(id);
- if(kind==='home'){var p=properties.find(function(x){return x.id===id});if(!p)return;if(!homes[id]){if(cash()<p.price)return;s.cash-=p.price;homes[id]=1;API.save();notify(p.name+' purchased.','good')}else{API.travel(p.x*P,p.y*P);notify('Travelled to '+p.name,'good')}save();render()}
- if(kind==='car'){var C=API.getCars(),G=API.getGarage(),c=C[id];if(!c||G.cars[id])return;if(cash()<c.price)return;s.cash-=c.price;G.cars[id]=1;API.save();notify(c.name+' added to your garage.','good');render()}
+function continueStoryBuilding(){
+ if(!inside||!event)return;
+ exitStoryBuilding();
+ event.i++;
+ if(event.i>=event.pts.length){
+  var finished=event,state=API.getState();
+  state.cash+=finished.pay;state.way=null;
+  notify(finished.name+' complete! +$'+finished.pay,'good');
+  storyStep=Math.max(storyStep,finished.index+1);
+  if(storyStep===5)ach.story=1;
+  event=null;API.save();save();render();
+ }else{
+  API.getState().way=event.pts[event.i];
+  notify('Next stop: '+storyDoors[event.doors[event.i]].name,'good');
+ }
+}
+document.addEventListener('keydown',function(e){
+ if(e.code==='KeyE'&&!e.repeat){
+  if(inside)exitStoryBuilding();
+  else enterStoryBuilding();
+ }
 });
-render();
-})();
-+finished.pay,'good');storyStep=Math.max(storyStep,finished.index+1);if(storyStep===5)ach.story=1;event=null;API.save();save();render()}else{API.getState().way=event.pts[event.i];notify('Next stop: '+storyDoors[event.doors[event.i]].name,'good')}}
-document.addEventListener('keydown',function(e){if(e.key.toLowerCase()==='e'&&!e.repeat){if(inside)exitStoryBuilding();else enterStoryBuilding()}});
-$('scInsideContinue').addEventListener('click',continueStoryBuilding);$('scInsideExit').addEventListener('click',exitStoryBuilding);
-stage.insertAdjacentHTML('beforeend','<button id="expLaunch">COAST EXPANSION</button><section id="expPanel"><div class="expcard"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><small>ULTIMATE OPEN WORLD EDITION</small><h2>Coast Life</h2></div><button class="expbtn" id="expClose">CLOSE ✕</button></div><p class="expnote">Story campaign, street events, homes, car collection and world settings. Your original save remains intact.</p><div class="expfoot"><span id="expCash"></span><span id="expStory"></span><span id="expDist"></span></div><nav id="expTabs"><button data-tab="story" class="active">Story</button><button data-tab="races">Street events</button><button data-tab="homes">Properties</button><button data-tab="cars">Cars</button><button data-tab="world">Weather</button><button data-tab="records">Records</button></nav><div id="expContent"></div><div class="expfoot"><span class="expnote">Follow the pink destination marker while driving.</span><button class="expbtn primary" id="expResume">BACK TO DRIVING</button></div></div></section>');
-function open(){var s=API.getState();if(s.mode==='play')s.mode='expansion';$('expPanel').classList.add('open');render()}
-$('expLaunch').addEventListener('click',open);$('expClose').addEventListener('click',close);$('expResume').addEventListener('click',close);
-$('expTabs').addEventListener('click',function(e){var b=e.target.closest('[data-tab]');if(!b)return;tab=b.dataset.tab;render()});
+$('scInsideContinue').addEventListener('click',continueStoryBuilding);
+$('scInsideExit').addEventListener('click',exitStoryBuilding);
+stage.insertAdjacentHTML('beforeend','<button id="expLaunch" type="button">STORY MODE</button><section id="expPanel"><div class="expcard"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><small>SAFFRON COAST · CAMPAIGN</small><h2>Story Mode</h2></div><button class="expbtn" id="expClose" type="button">CLOSE ✕</button></div><p class="expnote">Story chapters, street events, properties, cars and world settings.</p><div class="expfoot"><span id="expCash"></span><span id="expStory"></span><span id="expDist"></span></div><nav id="expTabs"><button data-tab="story" class="active">Story</button><button data-tab="races">Street events</button><button data-tab="homes">Properties</button><button data-tab="cars">Cars</button><button data-tab="world">Weather</button><button data-tab="records">Records</button></nav><div id="expContent"></div><div class="expfoot"><span class="expnote">Follow the pink destination marker while driving.</span><button class="expbtn primary" id="expResume" type="button">BACK TO DRIVING</button></div></div></section>');
+function open(){
+ var state=API.getState();
+ if(state.mode!=='play'&&state.mode!=='expansion')return;
+ state.mode='expansion';
+ $('expPanel').classList.add('open');
+ render();
+}
+$('expLaunch').addEventListener('click',open);
+$('expClose').addEventListener('click',close);
+$('expResume').addEventListener('click',close);
+$('expTabs').addEventListener('click',function(e){
+ var b=e.target.closest('[data-tab]');if(!b)return;tab=b.dataset.tab;render();
+});
 $('expContent').addEventListener('click',function(e){
- var b=e.target.closest('[data-action]');if(!b||b.disabled)return;var a=b.dataset.action.split(':'),kind=a[0],id=a[1],s=API.getState();
+ var b=e.target.closest('[data-action]');if(!b||b.disabled)return;
+ var a=b.dataset.action.split(':'),kind=a[0],id=a[1],state=API.getState();
  if(kind==='story'&&Number(id)===storyStep)start('story',{name:chapters[id].name,pts:chapters[id].pts,doors:chapters[id].doors||[],pay:chapters[id].pay},Number(id));
- if(kind==='race'){var r=races.find(function(x){return x.id===id});if(r)start('race',r,0)}
+ if(kind==='race'){var race=races.find(function(x){return x.id===id});if(race)start('race',race,0)}
  if(kind==='weather')weatherSet(id);
- if(kind==='home'){var p=properties.find(function(x){return x.id===id});if(!p)return;if(!homes[id]){if(cash()<p.price)return;s.cash-=p.price;homes[id]=1;API.save();notify(p.name+' purchased.','good')}else{API.travel(p.x*P,p.y*P);notify('Travelled to '+p.name,'good')}save();render()}
- if(kind==='car'){var C=API.getCars(),G=API.getGarage(),c=C[id];if(!c||G.cars[id])return;if(cash()<c.price)return;s.cash-=c.price;G.cars[id]=1;API.save();notify(c.name+' added to your garage.','good');render()}
+ if(kind==='home'){
+  var home=properties.find(function(x){return x.id===id});if(!home)return;
+  if(!homes[id]){if(cash()<home.price)return;state.cash-=home.price;homes[id]=1;API.save();notify(home.name+' purchased.','good')}
+  else{API.travel(home.x*P,home.y*P);notify('Travelled to '+home.name,'good')}
+  save();render();
+ }
+ if(kind==='car'){
+  var cars=API.getCars(),garage=API.getGarage(),car=cars[id];
+  if(!car||garage.cars[id])return;if(cash()<car.price)return;
+  state.cash-=car.price;garage.cars[id]=1;API.save();notify(car.name+' added to your garage.','good');render();
+ }
 });
 render();
 })();
