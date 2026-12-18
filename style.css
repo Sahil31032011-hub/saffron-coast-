@@ -252,3 +252,17 @@ button:disabled,button[aria-disabled="true"]{
   button{transition:none!important}
   button:not(:disabled):hover,button:not(:disabled):active{transform:none;filter:none}
 }
+
+/* Touch driving controls use div elements, so give them the same press feedback. */
+.tk{
+  transition:transform .14s ease,background-color .14s ease,
+    border-color .14s ease,box-shadow .14s ease;
+}
+.tk.on{
+  transform:scale(.95);
+  box-shadow:0 0 14px rgba(255,157,46,.28);
+}
+@media (prefers-reduced-motion:reduce){
+  .tk{transition:none!important}
+  .tk.on{transform:none;box-shadow:none}
+}
