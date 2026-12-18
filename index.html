@@ -938,13 +938,14 @@ function updTraffic(c,dt,all){
   if(c.stall>0){c.stall-=dt;c.tv=0}else c.tv=c.vmax;
   var si=Math.round(c.x/P),sj=Math.round(c.y/P),sx=si*P-c.x,sy=sj*P-c.y;
   var stopDist=sx*dx+sy*dy,sideDist=Math.abs(-sx*dy+sy*dx);
-  // Stop before the near edge of the intersection, not in its middle.
-  var redAtJunction=sideDist<52&&stopDist>0&&stopDist<210&&!trafficGreen(si,sj,c.dir%2===0?0:1);
+  // Brake early and hold the car behind the full crossing, not inside it.
+  var redAtJunction=sideDist<70&&stopDist>0&&stopDist<390&&!trafficGreen(si,sj,c.dir%2===0?0:1);
   if(redAtJunction){
     c.tv=0;
-    if(stopDist<=105)c.v=0;
+    // The intersection is wide; keep the front of the vehicle clear of it.
+    if(stopDist<=190)c.v=0;
     // A few reckless drivers deliberately run the red light.
-    if(stopDist>105&&stopDist<150&&(!c.crimeCd||c.crimeCd<=0)&&Math.random()<.035){
+    if(stopDist>190&&stopDist<250&&(!c.crimeCd||c.crimeCd<=0)&&Math.random()<.035){
       c.criminalUntil=S.time+14;
       c.crimeCd=18;
     }
